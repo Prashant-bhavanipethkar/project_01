@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Aadiyogi — The First Yogi</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Lora:ital@0;1&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <nav>
+    <a href="#about">About</a>
+    <a href="#statue">The Statue</a>
+    <a href="#gallery">Gallery</a>
+    <a href="#teachings">Teachings</a>
+    <a href="#wisdom">Wisdom</a>
+    <a href="#reflections">Reflections</a>
+  </nav>
+
+  <header>
+    <div class="om">ॐ</div>
+    <h1>AADIYOGI</h1>
+    <p class="tagline">The First Yogi · The Source of Yoga</p>
+  </header>
+
+  <section id="about">
+    <h2>Who is Aadiyogi?</h2>
+    <p>
+      In the yogic tradition, Shiva is known not as a god but as <strong>Aadiyogi</strong> — the first yogi —
+      and <strong>Adi Guru</strong>, the first guru. Over 15,000 years ago, he is said to have attained full
+      enlightenment in the upper reaches of the Himalayas.
+    </p>
+    <p>
+      Seven seekers, later known as the <em>Saptarishis</em>, sat with him with great dedication. On the banks of
+      Kanti Sarovar near Kedarnath, Aadiyogi turned south and began transmitting the science of yoga to them.
+      This is why he is also called <strong>Dakshinamurthy</strong> — the one who faces south.
+    </p>
+    <figure>
+      <img src="images/isha-wide.jpg" alt="Close-up of the Aadiyogi face with crescent moon and serpent">
+      <figcaption>The serene face of Aadiyogi, adorned with the crescent moon and serpent</figcaption>
+    </figure>
+  </section>
+
+  <section id="statue">
+    <h2>The Aadiyogi Statue</h2>
+    <p>
+      The 112-foot Aadiyogi bust at the Isha Yoga Center in Coimbatore, Tamil Nadu, was unveiled in 2017.
+      It is recognised by the Guinness World Records as the largest bust sculpture in the world.
+    </p>
+    <p>
+      The number 112 represents the 112 methods Aadiyogi offered through which a human being can attain
+      their ultimate nature.
+    </p>
+    <figure>
+      <img src="images/hero.jpg" alt="The 112-foot Aadiyogi statue with visitors at its base">
+      <figcaption>The 112-foot Aadiyogi at the Isha Yoga Center, Coimbatore</figcaption>
+    </figure>
+  </section>
+
+  <section id="gallery" class="gallery-section">
+    <h2>Gallery</h2>
+    <div class="gallery" id="gallery-grid">
+      <p class="muted">Loading gallery…</p>
+    </div>
+  </section>
+
+  <section id="teachings">
+    <h2>Core Teachings</h2>
+    <div class="cards" id="teachings-list">
+      <p class="muted">Loading teachings…</p>
+    </div>
+  </section>
+
+  <section id="wisdom">
+    <h2>Wisdom</h2>
+    <blockquote id="wisdom-text">Loading…</blockquote>
+    <button class="btn" id="wisdom-btn" type="button">Another reflection</button>
+  </section>
+
+  <section id="reflections">
+    <h2>Share a Reflection</h2>
+    <form class="reflection-form" id="reflection-form" novalidate>
+      <label for="r-name">Your name</label>
+      <input id="r-name" name="name" maxlength="60" required autocomplete="name">
+      <label for="r-message">Your reflection</label>
+      <textarea id="r-message" name="message" maxlength="500" required></textarea>
+      <button class="btn" type="submit" id="reflection-submit">Share</button>
+      <p class="form-status" id="form-status" role="status"></p>
+    </form>
+    <ul class="reflection-list" id="reflection-list">
+      <li class="muted">Loading reflections…</li>
+    </ul>
+  </section>
+
+  <footer>
+    <p>ॐ Namah Shivaya</p>
+    <p class="credits" id="credits"></p>
+  </footer>
+
+  <div class="lightbox" id="lightbox">
+    <img alt="">
+    <p></p>
+  </div>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
