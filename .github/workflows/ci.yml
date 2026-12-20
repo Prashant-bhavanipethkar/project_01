@@ -140,3 +140,19 @@ jobs:
           docker push $REPO:$SHORT_SHA
           docker push $REPO:latest
           echo "Pushed $REPO:$SHORT_SHA and $REPO:latest" >> $GITHUB_STEP_SUMMARY
+
+      # ---------- Deploy to Render (skipped until RENDER_DEPLOY_HOOK_URL secret is added) ----------
+      - name: Deploy to Render
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          HOOK: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+          IMAGE: docker.io/${{ secrets.DOCKERHUB_USERNAME }}/aadiyogi
+        run: |
+          if [ -z "$HOOK" ]; then
+            echo "RENDER_DEPLOY_HOOK_URL not set - skipping deploy."
+            exit 0
+          fi
+          # Deploy the exact commit-tagged image that was just tested and pushed
+          IMG_URL=$(python3 -c "import urllib.parse,sys; print(urllib.parse.quote(sys.argv[1], safe=''))" "$IMAGE:${GITHUB_SHA::7}")
+          curl -fsS -X POST "$HOOK&imgURL=$IMG_URL" > /dev/null
+          echo "Render deploy triggered for $IMAGE:${GITHUB_SHA::7}" >> $GITHUB_STEP_SUMMARY
