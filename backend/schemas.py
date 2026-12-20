@@ -15,6 +15,7 @@ class GalleryImageOut(ORMModel):
     author: str
     license: str
     source_url: str
+    category: str
 
 
 class TeachingOut(ORMModel):

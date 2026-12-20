@@ -44,16 +44,30 @@ const closeLightbox = () => lightbox.classList.remove('open');
 lightbox.addEventListener('click', closeLightbox);
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeLightbox(); });
 
+function renderGrid(grid, images) {
+  if (images.length === 0) {
+    showError(grid, 'No photos yet.');
+    return;
+  }
+  grid.replaceChildren(...images.map(img => {
+    const node = el('img', { src: img.url, alt: img.alt, loading: 'lazy', title: img.title });
+    node.addEventListener('click', () => openLightbox(img));
+    return node;
+  }));
+}
+
 async function loadGallery() {
-  const grid = document.getElementById('gallery-grid');
+  const grids = {
+    aadiyogi: document.getElementById('gallery-grid'),
+    mahashivratri: document.getElementById('shivratri-grid'),
+  };
   const credits = document.getElementById('credits');
   try {
+    // One request for all photos, then split them by category
     const images = await fetchJSON('/gallery');
-    grid.replaceChildren(...images.map(img => {
-      const node = el('img', { src: img.url, alt: img.alt, loading: 'lazy', title: img.title });
-      node.addEventListener('click', () => openLightbox(img));
-      return node;
-    }));
+    for (const [category, grid] of Object.entries(grids)) {
+      renderGrid(grid, images.filter(img => img.category === category));
+    }
 
     credits.replaceChildren('Photos via Wikimedia Commons: ');
     images.forEach((img, i) => {
@@ -61,7 +75,7 @@ async function loadGallery() {
       credits.append(` (${img.license})${i < images.length - 1 ? ', ' : '.'}`);
     });
   } catch (err) {
-    showError(grid, `Could not load gallery: ${err.message}`);
+    for (const grid of Object.values(grids)) showError(grid, `Could not load gallery: ${err.message}`);
   }
 }
 

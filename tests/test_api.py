@@ -1,4 +1,7 @@
 import pytest
+from sqlalchemy import text
+
+from backend.database import engine
 
 # ---------- Health ----------
 
@@ -14,12 +17,37 @@ def test_gallery_returns_seeded_images(client):
     res = client.get("/api/gallery")
     assert res.status_code == 200
     images = res.json()
-    assert len(images) == 6
+    assert len(images) == 12
+    assert {img["category"] for img in images} == {"aadiyogi", "mahashivratri"}
     for img in images:
         assert img["url"].startswith("/images/")
         assert img["author"]
         assert img["license"].startswith("CC BY")
         assert img["source_url"].startswith("https://commons.wikimedia.org/")
+
+
+@pytest.mark.parametrize(("category", "count"), [("aadiyogi", 6), ("mahashivratri", 6), ("unknown", 0)])
+def test_gallery_filter_by_category(client, category, count):
+    images = client.get("/api/gallery", params={"category": category}).json()
+    assert len(images) == count
+    assert all(img["category"] == category for img in images)
+
+
+def test_seed_adds_new_photos_to_existing_database(client):
+    """A DB seeded before Mahashivratri photos existed (like production) gets them on next start."""
+    from backend.database import SessionLocal
+    from backend.seed import seed
+
+    with engine.begin() as conn:
+        conn.execute(text("DELETE FROM gallery_images WHERE category = 'mahashivratri'"))
+    assert client.get("/api/gallery", params={"category": "mahashivratri"}).json() == []
+
+    with SessionLocal() as db:
+        seed(db)
+        seed(db)  # running twice must not create duplicates
+
+    assert len(client.get("/api/gallery", params={"category": "mahashivratri"}).json()) == 6
+    assert len(client.get("/api/gallery").json()) == 12
 
 
 def test_gallery_image_files_exist(client):

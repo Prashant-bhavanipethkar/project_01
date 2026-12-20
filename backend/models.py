@@ -17,6 +17,7 @@ class GalleryImage(Base):
     license: Mapped[str] = mapped_column(String(40))
     source_url: Mapped[str] = mapped_column(String(400))
     sort_order: Mapped[int] = mapped_column(Integer, default=0)
+    category: Mapped[str] = mapped_column(String(40), default="aadiyogi", server_default="aadiyogi")
 
 
 class Teaching(Base):

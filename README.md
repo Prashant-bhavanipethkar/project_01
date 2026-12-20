@@ -76,7 +76,7 @@ CI builds the image after tests pass, starts it against a throwaway Postgres, an
 | Method | Path                     | Description                                   |
 |--------|--------------------------|-----------------------------------------------|
 | GET    | `/api/health`            | Server and database status                    |
-| GET    | `/api/gallery`           | Gallery photos with credits                   |
+| GET    | `/api/gallery`           | Gallery photos with credits (`?category=aadiyogi` or `mahashivratri`) |
 | GET    | `/api/teachings`         | Core teachings                                |
 | GET    | `/api/wisdom/random`     | A random wisdom line                          |
 | GET    | `/api/reflections`       | Latest visitor reflections (`?limit=1–100`, default 20) |

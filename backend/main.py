@@ -27,6 +27,12 @@ FRONTEND_DIR = Path(__file__).resolve().parent.parent / "frontend"
 async def lifespan(app: FastAPI):
     # Create tables and insert starter content on first run
     Base.metadata.create_all(bind=engine)
+    # Small migration for databases created before photos had a category
+    with engine.begin() as conn:
+        conn.execute(text(
+            "ALTER TABLE gallery_images "
+            "ADD COLUMN IF NOT EXISTS category VARCHAR(40) NOT NULL DEFAULT 'aadiyogi'"
+        ))
     with SessionLocal() as db:
         seed(db)
     yield
@@ -42,14 +48,20 @@ def health(db: DB):
 
 
 @app.get("/api/gallery", response_model=list[GalleryImageOut])
-def list_gallery(db: DB):
-    images = db.scalars(select(GalleryImage).order_by(GalleryImage.sort_order)).all()
+def list_gallery(
+    db: DB,
+    category: Annotated[str | None, Query(max_length=40, description="e.g. aadiyogi or mahashivratri")] = None,
+):
+    stmt = select(GalleryImage).order_by(GalleryImage.category, GalleryImage.sort_order)
+    if category:
+        stmt = stmt.where(GalleryImage.category == category)
     return [
         GalleryImageOut(
             id=img.id, title=img.title, url=f"/images/{img.filename}", alt=img.alt,
             author=img.author, license=img.license, source_url=img.source_url,
+            category=img.category,
         )
-        for img in images
+        for img in db.scalars(stmt)
     ]
 
 
