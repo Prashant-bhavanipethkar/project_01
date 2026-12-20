@@ -57,6 +57,20 @@ On every push and pull request to `main`, GitHub Actions (`.github/workflows/ci.
 starts a throwaway Postgres, installs dependencies, checks the app imports, lints with ruff,
 and runs the tests. Results appear in the repo's **Actions** tab.
 
+## Docker
+
+```
+docker build -t aadiyogi .
+docker run -p 8000:8000 \
+  -e DATABASE_URL=postgresql+psycopg://postgres:<password>@host.docker.internal:5432/aadiyogi_db \
+  aadiyogi
+```
+
+Inside a container `localhost` means the container itself, so use `host.docker.internal`
+to reach Postgres running on your own machine. The app listens on `$PORT` (default 8000).
+
+CI builds the image after tests pass, starts it against a throwaway Postgres, and smoke-tests it.
+
 ## API endpoints
 
 | Method | Path                     | Description                                   |

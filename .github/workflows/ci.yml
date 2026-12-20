@@ -55,3 +55,52 @@ jobs:
 
       - name: Run tests
         run: pytest -v
+
+  docker:
+    # Only build the image once lint + tests have passed
+    needs: build-and-test
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: aadiyogi_db
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v4
+
+      - name: Build Docker image
+        run: docker build -t aadiyogi:${{ github.sha }} .
+
+      - name: Start container
+        run: |
+          docker run -d --name aadiyogi --network host \
+            -e DATABASE_URL=postgresql+psycopg://postgres:postgres@localhost:5432/aadiyogi_db \
+            aadiyogi:${{ github.sha }}
+
+      - name: Smoke test the running container
+        run: |
+          for i in $(seq 1 30); do
+            if curl -sf http://localhost:8000/api/health; then echo; break; fi
+            sleep 1
+          done
+          curl -sf http://localhost:8000/api/health | grep -q '"connected"'
+          curl -sf http://localhost:8000/api/gallery | grep -q 'isha-portrait.jpg'
+          curl -sf -o /dev/null http://localhost:8000/
+          curl -sf -o /dev/null http://localhost:8000/images/hero.jpg
+          echo "Container is healthy ✅"
+
+      - name: Show container logs on failure
+        if: failure()
+        run: docker logs aadiyogi
