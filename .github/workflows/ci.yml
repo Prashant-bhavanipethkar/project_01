@@ -104,3 +104,26 @@ jobs:
       - name: Show container logs on failure
         if: failure()
         run: docker logs aadiyogi
+
+      # ---------- Publish to Docker Hub (only for pushes to main, never PRs) ----------
+      - name: Log in to Docker Hub
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Push the tested image to Docker Hub
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          REPO: ${{ secrets.DOCKERHUB_USERNAME }}/aadiyogi
+        run: |
+          SHORT_SHA=${GITHUB_SHA::7}
+          # Same image that passed the smoke test above, tagged two ways:
+          #   :<commit>  - exact version, for rollbacks
+          #   :latest    - newest version on main
+          docker tag aadiyogi:${{ github.sha }} $REPO:$SHORT_SHA
+          docker tag aadiyogi:${{ github.sha }} $REPO:latest
+          docker push $REPO:$SHORT_SHA
+          docker push $REPO:latest
+          echo "Pushed $REPO:$SHORT_SHA and $REPO:latest" >> $GITHUB_STEP_SUMMARY
