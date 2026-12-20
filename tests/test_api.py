@@ -22,7 +22,7 @@ def test_gallery_returns_seeded_images(client):
     for img in images:
         assert img["url"].startswith("/images/")
         assert img["author"]
-        assert img["license"].startswith("CC BY")
+        assert img["license"].startswith(("CC BY", "CC0"))
         assert img["source_url"].startswith("https://commons.wikimedia.org/")
 
 
@@ -48,6 +48,30 @@ def test_seed_adds_new_photos_to_existing_database(client):
 
     assert len(client.get("/api/gallery", params={"category": "mahashivratri"}).json()) == 6
     assert len(client.get("/api/gallery").json()) == 12
+
+
+def test_seed_removes_photos_no_longer_listed(client):
+    """Photos dropped from seed.py (e.g. replaced ones) disappear from an existing DB on next start."""
+    from backend.database import SessionLocal
+    from backend.seed import seed
+
+    with engine.begin() as conn:
+        conn.execute(text(
+            "INSERT INTO gallery_images (title, filename, alt, author, license, source_url, sort_order, category) "
+            "VALUES ('Old', 'mahashivratri/old-photo.jpg', 'old', 'someone', 'CC BY-SA 4.0', 'x', 99, 'mahashivratri')"
+        ))
+    with SessionLocal() as db:
+        seed(db)
+
+    urls = [img["url"] for img in client.get("/api/gallery").json()]
+    assert "/images/mahashivratri/old-photo.jpg" not in urls
+    assert len(urls) == 12
+
+
+def test_mahashivratri_photos_are_from_isha(client):
+    images = client.get("/api/gallery", params={"category": "mahashivratri"}).json()
+    assert all("/images/mahashivratri/" in img["url"] for img in images)
+    assert "/images/mahashivratri/isha-mahashivratri-2017.jpg" in [img["url"] for img in images]
 
 
 def test_gallery_image_files_exist(client):

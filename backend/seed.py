@@ -23,28 +23,27 @@ GALLERY = [
      "Yercaud-elango", "CC BY-SA 4.0", "Adiyogi-3-Isha_yoga_centre-coimbatore-India.jpg"),
 ]
 
+# All taken at the Isha Yoga Centre, Coimbatore
 MAHASHIVRATRI = [
-    ("Brihadisvara Temple on Mahashivratri", "mahashivratri/brihadisvara-temple.jpg",
-     "Brihadisvara Temple in Thanjavur lit up at dusk during Maha Shivaratri",
-     "Rainer Halama", "CC BY-SA 4.0", "Brihadisvara_Temple_during_Maha_Shivaratri-WUS03611_(edit).jpg"),
-    ("Decorated Shivalinga", "mahashivratri/decorated-shivalinga.jpg",
-     "Shivalinga adorned with marigolds, cloth and bel leaves during Maha Shivaratri rituals",
-     "Suvan Singh", "CC BY-SA 4.0", "Decorated_Shivalinga_during_Maha_Shivaratri_Rituals.jpg"),
-    ("Devotees at Pashupatinath", "mahashivratri/pashupatinath-shrine.jpg",
-     "Devotees gathered around a flower-covered shrine at Pashupatinath Temple, Kathmandu",
-     "Bijay Chaurasia", "CC BY-SA 4.0",
-     "Maha_Shivaratri_Celebrations_at_Pashupatinath_Temple,_Kathmandu,_Nepal-070A6728.jpg"),
-    ("A sadhu's blessing", "mahashivratri/sadhu-blessing.jpg",
-     "A sadhu blessing a devotee at Pashupatinath Temple during Maha Shivaratri",
-     "Bijay Chaurasia", "CC BY-SA 4.0",
-     "Sadhu_Giving_Blessings_to_a_Devotee_During_Maha_Shivaratri_at_Pashupatinath_Temple,_Kathmandu,_Nepal-070A6924.jpg"),
-    ("Sacred fire (homa)", "mahashivratri/homa-yagya.jpg",
-     "Logs of a sacred homa fire on a colourful rangoli during Maha Shivaratri",
-     "Bijay Chaurasia", "CC BY-SA 4.0", "Homa_yagya_during_Maha_Shivaratri_in_Nepal-070A2846.jpg"),
-    ("Shiva Panchayan Mandir", "mahashivratri/shiva-panchayan-mandir.jpg",
-     "Shiva Panchayan Mandir in Kapan, Kathmandu, decorated with saffron flags for Mahashivaratri",
-     "Bijay Chaurasia", "CC BY-SA 4.0",
-     "Shiva_Panchayan_Mandir_during_Mahashivaratri_-_Kapan,_Kathmandu_2025-070A2898.jpg"),
+    ("Mahashivratri 2017 at Isha", "mahashivratri/isha-mahashivratri-2017.jpg",
+     ("Isha Yoga Centre grounds set up with stages and light towers on Mahashivratri day 2017, "
+      "the night the Aadiyogi statue was unveiled"),
+     "Nandhan k dinesh", "CC BY-SA 4.0", "Aadhiyogi_isha_yoga.jpg"),
+    ("Devotees at Aadiyogi", "mahashivratri/isha-adiyogi-devotees.jpg",
+     "Devotees walking on the plaza in front of the Aadiyogi statue at the Isha Yoga Centre",
+     "Manju Thilagavathi", "CC0", "Isha_temple_view.jpg"),
+    ("Entrance to Isha Yoga Centre", "mahashivratri/isha-entrance-gate.jpg",
+     "Stone gateway topped with a linga at the entrance of the Isha Yoga Centre",
+     "Yercaud-elango", "CC BY-SA 4.0", "Isha_yoga_centre-1-coimbatore-India.jpg"),
+    ("Temple at Isha Yoga Centre", "mahashivratri/isha-temple.jpg",
+     "Temple at the Isha Yoga Centre with a large guardian figure above its pillared entrance and a linga on the roof",
+     "Yercaud-elango", "CC BY-SA 4.0", "Isha_yoga_centre-2-coimbatore-India.jpg"),
+    ("Nandi at Isha Yoga Centre", "mahashivratri/isha-nandi.jpg",
+     "Large black Nandi bull sculpture at the Isha Yoga Centre",
+     "regstuff", "CC BY-SA 3.0", "The_Nandi_sculpture_at_the_Isha_Yoga_Center.jpg"),
+    ("Velliangiri foothills", "mahashivratri/velliangiri-foothills.jpg",
+     "The forested Velliangiri foothills seen from the Isha Yoga Centre",
+     "regstuff", "CC BY-SA 3.0", "Velliangiri_mountains.jpg"),
 ]
 
 TEACHINGS = [
@@ -67,14 +66,27 @@ def _is_empty(db: Session, model) -> bool:
 
 
 def _seed_gallery(db: Session) -> None:
-    """Add any gallery photo not yet in the DB (matched by filename),
-    so new photos also reach databases that were seeded earlier."""
-    existing = set(db.scalars(select(GalleryImage.filename)))
+    """Keep the gallery table in sync with the lists above (matched by filename):
+    add photos that are missing, update changed details, remove photos no longer listed.
+    This lets photo changes reach databases that were seeded earlier, like production."""
+    wanted = {}
     for category, items in (("aadiyogi", GALLERY), ("mahashivratri", MAHASHIVRATRI)):
         for i, (t, f, a, au, lic, src) in enumerate(items):
-            if f not in existing:
-                db.add(GalleryImage(title=t, filename=f, alt=a, author=au, license=lic,
-                                    source_url=COMMONS + src, sort_order=i, category=category))
+            wanted[f] = {
+                "title": t, "filename": f, "alt": a, "author": au, "license": lic,
+                "source_url": COMMONS + src, "sort_order": i, "category": category,
+            }
+
+    existing = {img.filename: img for img in db.scalars(select(GalleryImage))}
+    for filename, img in existing.items():
+        if filename not in wanted:
+            db.delete(img)
+        else:
+            for field, value in wanted[filename].items():
+                setattr(img, field, value)
+    for filename, fields in wanted.items():
+        if filename not in existing:
+            db.add(GalleryImage(**fields))
 
 
 def seed(db: Session) -> None:
