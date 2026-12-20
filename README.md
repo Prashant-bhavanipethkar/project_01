@@ -42,6 +42,21 @@ frontend/
 
 Tables are created and filled with starter content automatically on first start.
 
+## Tests & CI
+
+Tests use a separate database, `aadiyogi_test_db`, so real data is never touched.
+
+```
+CREATE DATABASE aadiyogi_test_db;      -- one time, in psql
+pip install -r requirements-dev.txt
+ruff check .                           -- lint
+pytest -v                              -- run tests
+```
+
+On every push and pull request to `main`, GitHub Actions (`.github/workflows/ci.yml`)
+starts a throwaway Postgres, installs dependencies, checks the app imports, lints with ruff,
+and runs the tests. Results appear in the repo's **Actions** tab.
+
 ## API endpoints
 
 | Method | Path                     | Description                                   |
