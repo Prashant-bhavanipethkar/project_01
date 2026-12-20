@@ -81,3 +81,8 @@ CI builds the image after tests pass, starts it against a throwaway Postgres, an
 | GET    | `/api/wisdom/random`     | A random wisdom line                          |
 | GET    | `/api/reflections`       | Latest visitor reflections (`?limit=1–100`, default 20) |
 | POST   | `/api/reflections`       | Add a reflection: `{"name": "...", "message": "..."}` (name ≤ 60, message ≤ 500 chars) |
+
+
+## Render Hosted URL
+
+https://aadiyogi.onrender.com/
